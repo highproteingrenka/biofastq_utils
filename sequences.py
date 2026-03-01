@@ -4,17 +4,17 @@ from abc import ABC, abstractmethod
 class BiologicalSequence(ABC):
 
     @abstractmethod
-    def __len__(self):
+    def __len__(self) -> int:
         """Returns the length of the sequence"""
         pass
 
     @abstractmethod
-    def __getitem__(self, index):
+    def __getitem__(self, index) -> str:
         """Allows you to get an element by index or slice"""
         pass
 
     @abstractmethod
-    def __str__(self):
+    def __str__(self) -> str:
         """Returns a string representation of the sequence"""
         pass
 
@@ -26,26 +26,26 @@ class NucleicAcidSequence(BiologicalSequence):
     def __init__(self, sequence: str):
         self.sequence = sequence.upper()
 
-    def __len__(self):
+    def __len__(self) -> int:
         return len(self.sequence)
     
-    def __getitem__(self, index):
+    def __getitem__(self, index) -> str:
         return self.sequence[index]
 
-    def __str__(self):
+    def __str__(self) -> str:
         return self.sequence
     
-    def check_alphabet(self):
+    def check_alphabet(self) -> bool:
         return set(self.sequence).issubset(self._alphabet)
     
-    def complement(self):
+    def complement(self) -> str:
         complement_map = self._complement_map
         return "".join(complement_map[nuc] for nuc in self.sequence)
     
-    def reverse(self):
+    def reverse(self) -> str:
         return self.sequence[::-1]
     
-    def reverse_complement(self):
+    def reverse_complement(self) -> str:
         return self.complement()[::-1]
     
 class DNASequence(NucleicAcidSequence):
@@ -90,17 +90,17 @@ class AminoAcidSequence(BiologicalSequence):
     def __init__(self, sequence: str):
         self.sequence = sequence.upper()
 
-    def __len__(self):
+    def __len__(self) -> int:
         return len(self.sequence)
     
-    def __getitem__(self, index):
+    def __getitem__(self, index) -> str:
         return self.sequence[index]
 
-    def __str__(self):
+    def __str__(self) -> str:
         return self.sequence
     
-    def check_alphabet(self):
+    def check_alphabet(self) -> bool:
         return set(self.sequence).issubset(self._alphabet)
     
-    def molecular_weight(self):
+    def molecular_weight(self) -> float:
         return sum(self._molecular_weights[aa] for aa in self.sequence)
