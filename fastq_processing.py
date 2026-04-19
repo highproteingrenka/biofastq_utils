@@ -4,19 +4,21 @@ import argparse
 import logging
 
 logging.basicConfig(
-    filename='fastq_filter.log',
+    filename="fastq_filter.log",
     level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s'
-    )
+    format="%(asctime)s - %(levelname)s - %(message)s",
+)
+
 
 def parse_bounds(s: str):
-    parts = s.split(',')
+    parts = s.split(",")
     if len(parts) == 1:
         return float(parts[0])
     elif len(parts) == 2:
         return (float(parts[0]), float(parts[1]))
     else:
         raise argparse.ArgumentTypeError("Use: value or lo,hi")
+
 
 def as_interval(
     bounds: tuple[float, float] | int | float, *, default_lo: float, default_hi: float
@@ -36,13 +38,14 @@ def as_interval(
 
     raise ValueError("Bounds must be a number or a tuple of two numbers")
 
+
 def filter_fastq(
     input_fastq: str,
     output_fastq: str,
     *,
-    gc_bounds = (0, 100),
-    length_bounds = (0, 2**32),
-    quality_threshold = 0
+    gc_bounds=(0, 100),
+    length_bounds=(0, 2**32),
+    quality_threshold=0,
 ) -> list:
     """
     Filters FASTQ records according to GC content,
@@ -83,34 +86,54 @@ def filter_fastq(
     SeqIO.write(filtered_records, output_fastq, "fastq")
     return filtered_records
 
+
 def main():
     parser = argparse.ArgumentParser(
-                    prog='fastq_filter',
-                    description='Filters FASTQ records',
-                    epilog="""
+        prog="fastq_filter",
+        description="Filters FASTQ records",
+        epilog="""
                     Examples:
                     python main.py --input in.fastq --output out.fastq
                     python main.py --input in.fastq --output out.fastq --gc_bounds 30,70
                     """,
-                    formatter_class=argparse.RawTextHelpFormatter)
-    
-    parser.add_argument('--input', required=True, help='input file')   
-    parser.add_argument('--output', required=True, help='output file')      
-    parser.add_argument('--gc_bounds', type=parse_bounds, default = (0, 100), metavar='lo,hi', help='GC composition')
-    parser.add_argument('--length_bounds', type=parse_bounds, default = (0, 2**32), metavar='min,max', help='Length limits')
-    parser.add_argument('--quality_threshold', type=float, default = 0, metavar='min', help='Minimal quality')
+        formatter_class=argparse.RawTextHelpFormatter,
+    )
+
+    parser.add_argument("--input", required=True, help="input file")
+    parser.add_argument("--output", required=True, help="output file")
+    parser.add_argument(
+        "--gc_bounds",
+        type=parse_bounds,
+        default=(0, 100),
+        metavar="lo,hi",
+        help="GC composition",
+    )
+    parser.add_argument(
+        "--length_bounds",
+        type=parse_bounds,
+        default=(0, 2**32),
+        metavar="min,max",
+        help="Length limits",
+    )
+    parser.add_argument(
+        "--quality_threshold",
+        type=float,
+        default=0,
+        metavar="min",
+        help="Minimal quality",
+    )
 
     args = parser.parse_args()
 
     logging.info(f"Started processing: {args.input}")
-    
+
     try:
         filter_fastq(
             input_fastq=args.input,
             output_fastq=args.output,
             gc_bounds=args.gc_bounds,
             length_bounds=args.length_bounds,
-            quality_threshold=args.quality_threshold
+            quality_threshold=args.quality_threshold,
         )
     except Exception as e:
         logging.error(f"Error occurred: {e}")
@@ -118,6 +141,6 @@ def main():
 
     logging.info(f"Finished processing. Output: {args.output}")
 
+
 if __name__ == "__main__":
     main()
-    
