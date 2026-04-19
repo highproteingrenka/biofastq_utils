@@ -1,6 +1,13 @@
 from Bio import SeqIO
 from Bio.SeqUtils import gc_fraction
 import argparse
+import logging
+
+logging.basicConfig(
+    filename='fastq_filter.log',
+    level=logging.INFO,
+    format='%(asctime)s - %(levelname)s - %(message)s'
+    )
 
 def parse_bounds(s: str):
     parts = s.split(',')
@@ -95,13 +102,21 @@ def main():
 
     args = parser.parse_args()
 
-    filter_fastq(
-    input_fastq=args.input,
-    output_fastq=args.output,
-    gc_bounds=args.gc_bounds,
-    length_bounds=args.length_bounds,
-    quality_threshold=args.quality_threshold
-    )
+    logging.info(f"Started processing: {args.input}")
+    
+    try:
+        filter_fastq(
+            input_fastq=args.input,
+            output_fastq=args.output,
+            gc_bounds=args.gc_bounds,
+            length_bounds=args.length_bounds,
+            quality_threshold=args.quality_threshold
+        )
+    except Exception as e:
+        logging.error(f"Error occurred: {e}")
+        raise
+
+    logging.info(f"Finished processing. Output: {args.output}")
 
 if __name__ == "__main__":
     main()
